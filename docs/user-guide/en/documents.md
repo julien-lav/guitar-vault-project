@@ -6,7 +6,7 @@ Store invoices and certificates, organise your own library and choose what accom
 
 1. Open an instrument you own and choose **Instrument documents**.
 2. Enter a title and category, select a PDF, JPEG or PNG up to 5 MB, and choose **Upload document**.
-3. Open **My space → My documents** to find files you uploaded, received through an accepted transfer, or are allowed to read as report attachments.
+3. Open **My documents** to find files you uploaded, received through an accepted transfer, or are allowed to read as report attachments.
 4. Search by title or filename. Combine the instrument, category, access and library-view filters, then choose **Filter documents**. Use **Reset filters** to start again.
 
 There is a limit of 20 uploaded files per contributor and instrument, including report attachments. Uploading a file does not automatically share it. **Download original file** returns the original upload.

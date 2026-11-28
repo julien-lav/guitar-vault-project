@@ -7,6 +7,12 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "studios", indexes = @Index(name = "idx_studio_creator", columnList = "creator_id"))
 public class Studio {
+    @Version @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version;
+    public long getVersion() { return version; }
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long activity;
+    void touch() { activity++; }
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean moderationHidden;
     public boolean isModerationHidden() { return moderationHidden; }

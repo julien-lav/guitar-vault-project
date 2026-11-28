@@ -5,6 +5,7 @@
     <header class="page-header"><div><p class="eyebrow" th:text="#{studio.profile}"></p><h1 id="studio-form-title" th:text="${#messages.msg(title)}"></h1><p class="muted" th:text="#{studio.formIntro}"></p></div></header>
     <div th:if="${error}" class="notice error" role="alert" tabindex="-1" data-form-error th:text="${#messages.msg(error)}"></div>
     <form class="panel" method="post" enctype="multipart/form-data" th:action="${studioId == null ? '/studios' : '/studios/' + studioId}">
+        <input th:if="${studioId != null}" type="hidden" name="version" th:value="${form['version']}">
         <div class="fields">
             <div class="field-wide"><label for="name" th:text="#{studio.name}"></label><input id="name" name="name" required maxlength="100" th:value="${form['name']}"></div>
             <div><label for="city" th:text="#{studio.city}"></label><input id="city" name="city" maxlength="100" th:value="${form['city']}"></div>

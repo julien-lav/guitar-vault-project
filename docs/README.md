@@ -6,4 +6,4 @@ Edit the Markdown files in `user-guide/en/` and `user-guide/fr/`. The website re
 
 ## Beta testing
 
-Use the [three-role beta kit](beta/README.md) for an owner, buyer and luthier session: English/French task cards, synthetic uploads, facilitator checks and a blank observation sheet. [Automated results](beta/automated-results.md) are recorded separately from human observations.
+Use the [three-role beta kit](beta/README.md) for a collector, vintage shop operator and luthier session, or the separate owner/buyer transfer follow-up: English/French task cards, synthetic uploads, facilitator checks and a blank observation sheet. [Automated results](beta/automated-results.md) are recorded separately from human observations.

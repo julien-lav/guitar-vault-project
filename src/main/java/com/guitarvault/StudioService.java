@@ -2,8 +2,6 @@ package com.guitarvault;
 
 import java.net.URI;
 import java.io.IOException;
-import java.io.ByteArrayInputStream;
-import javax.imageio.ImageIO;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class StudioService {
     private final StudioRepository studios;
     private final StudioPhotoRepository photos;
+    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
 
     public StudioService(StudioRepository studios, StudioPhotoRepository photos) {
         this.studios = studios;
@@ -84,6 +83,12 @@ public class StudioService {
         Studio studio = id == null ? new Studio(actor) : studios.findForUpdate(id)
                 .filter(item -> item.getCreator().getId().equals(actor.getId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (id != null) {
+            entityManager.refresh(studio);
+            if (!Long.toString(studio.getVersion()).equals(form.get("version"))) {
+                throw new IllegalArgumentException("studio.conflict");
+            }
+        }
         if (form.get("name").isBlank() || form.get("name").length() > 100
                 || form.get("city").length() > 100 || form.get("country").length() > 100
                 || List.of("description", "services", "equipment").stream().anyMatch(field -> form.get(field).length() > 5000)) {
@@ -129,7 +134,8 @@ public class StudioService {
         studio.setMasteringRate(masteringRate);
         studio.setDayRate(dayRate);
         studio.setPricingNotes(pricingNotes);
-        Studio saved = studios.save(studio);
+        studio.touch();
+        Studio saved = studios.saveAndFlush(studio);
         if (!removals.isEmpty()) photos.deleteByStudioIdAndIdIn(saved.getId(), removals);
         for (var photo : validatedPhotos) photos.save(new StudioPhoto(saved, photo.contentType(), photo.data()));
         return saved;
@@ -141,21 +147,8 @@ public class StudioService {
         try {
             if (upload.getSize() > 5 * 1024 * 1024) throw new IOException();
             byte[] data = upload.getBytes();
-            try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
-                var readers = ImageIO.getImageReaders(stream);
-                if (!readers.hasNext()) throw new IOException();
-                var reader = readers.next();
-                try {
-                    reader.setInput(stream);
-                    String format = reader.getFormatName().toLowerCase(Locale.ROOT);
-                    if (!Set.of("jpeg", "png").contains(format) || reader.getWidth(0) > 10000 || reader.getHeight(0) > 10000
-                            || (long) reader.getWidth(0) * reader.getHeight(0) > 25000000 || reader.read(0) == null) throw new IOException();
-                    return new PhotoData("image/" + format, data);
-                } finally { reader.dispose(); }
-            }
-        } catch (IOException | IllegalArgumentException exception) {
-            throw new IllegalArgumentException("studio.photosError");
-        }
+            return new PhotoData(ImageUploads.imageType(data), data);
+        } catch (IOException | IllegalArgumentException exception) { throw new IllegalArgumentException("studio.photosError"); }
     }
 
     private void validateUrl(String value) {

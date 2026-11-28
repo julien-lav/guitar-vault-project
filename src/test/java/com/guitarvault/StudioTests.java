@@ -112,7 +112,7 @@ class StudioTests {
         mvc.perform(get(path + "/edit").with(user(alice.getEmail())))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("Original studio")))
                 .andExpect(content().string(containsString("name=\"_csrf\"")));
-        mvc.perform(post(path).with(user(alice.getEmail())).with(csrf()).param("name", "Updated studio"))
+        mvc.perform(post(path).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf()).param("name", "Updated studio"))
                 .andExpect(redirectedUrl(path));
         studios.flush();
         entityManager.clear();
@@ -150,7 +150,7 @@ class StudioTests {
         }
         assertThat(studios.count()).isZero();
         Studio studio = create(alice, "Original");
-        mvc.perform(post("/studios/" + studio.getId()).with(user(alice.getEmail())).with(csrf())
+        mvc.perform(post("/studios/" + studio.getId()).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf())
                         .param("name", "Changed").param("description", "Keep this text").param("websiteUrl", "javascript:alert(1)"))
                 .andExpect(status().isOk()).andExpect(model().attribute("error", "studio.linkError"))
                 .andExpect(content().string(containsString("Keep this text")));
@@ -172,11 +172,11 @@ class StudioTests {
                 .andExpect(content().string(containsString("49,95 €/h")));
         mvc.perform(get(path + "/edit").with(user(alice.getEmail())))
                 .andExpect(content().string(containsString("value=\"49.95\"")));
-        mvc.perform(post(path).with(user(alice.getEmail())).with(csrf())
+        mvc.perform(post(path).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf())
                         .param("name", "Priced studio").param("hourlyRate", "0"))
                 .andExpect(redirectedUrl(path));
         assertThat(service.find(studio.getId()).getHourlyRate()).isEqualByComparingTo("0");
-        mvc.perform(post(path).with(user(alice.getEmail())).with(csrf()).param("name", "Priced studio"))
+        mvc.perform(post(path).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf()).param("name", "Priced studio"))
                 .andExpect(redirectedUrl(path));
         assertThat(service.find(studio.getId()).getHourlyRate()).isNull();
     }
@@ -261,7 +261,7 @@ class StudioTests {
         Studio studio = pricedStudio("Original", "Paris", "France", "20.50");
         for (String value : List.of("-1", "abc", "NaN", "1.234", "1000000", "1e2")) {
             invalid("hourlyRate", value);
-            mvc.perform(post("/studios/" + studio.getId()).with(user(alice.getEmail())).with(csrf())
+            mvc.perform(post("/studios/" + studio.getId()).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf())
                             .param("name", "Changed").param("hourlyRate", value))
                     .andExpect(status().isOk()).andExpect(model().attribute("error", "studio.rateError"));
         }
@@ -286,13 +286,32 @@ class StudioTests {
         }
         for (String path : List.of("/studios", "/studios/" + studio.getId())) {
             mvc.perform(post(path).with(csrf())).andExpect(redirectedUrl("/login"));
-            mvc.perform(post(path).with(user(alice.getEmail()))).andExpect(status().isForbidden());
+            mvc.perform(post(path).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail()))).andExpect(status().isForbidden());
         }
         for (String path : List.of("/studios/9223372036854775807", "/studios/9223372036854775807/edit")) {
             mvc.perform(get(path).with(user(alice.getEmail()))).andExpect(status().isNotFound());
         }
         mvc.perform(post("/studios/9223372036854775807").with(user(alice.getEmail())).with(csrf()).param("name", "Unknown"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void staleOrMissingVersionsPreserveTheNewRateAndKeepTheSubmittedText() throws Exception {
+        Studio studio = pricedStudio("Studio", "Paris", "France", "10");
+        String path = "/studios/" + studio.getId();
+        String oldVersion = Long.toString(studio.getVersion());
+        mvc.perform(get(path + "/edit").with(user(alice.getEmail())))
+                .andExpect(content().string(containsString("name=\"version\"")));
+        mvc.perform(post(path).with(user(alice.getEmail())).with(csrf())
+                        .param("version", oldVersion).param("name", "Studio").param("hourlyRate", "20"))
+                .andExpect(redirectedUrl(path));
+        for (String version : List.of(oldVersion, "", "invalid")) {
+            mvc.perform(post(path).with(user(alice.getEmail())).with(csrf())
+                            .param("version", version).param("name", "Stale name").param("hourlyRate", "10"))
+                    .andExpect(model().attribute("error", "studio.conflict"))
+                    .andExpect(content().string(containsString("Stale name")));
+            assertThat(service.find(studio.getId()).getHourlyRate()).isEqualByComparingTo("20");
+        }
     }
 
     private void invalid(String field, String value) throws Exception {

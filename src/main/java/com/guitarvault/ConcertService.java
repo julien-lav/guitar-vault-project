@@ -1,13 +1,10 @@
 package com.guitarvault;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import javax.imageio.ImageIO;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -114,18 +111,7 @@ public class ConcertService {
         try {
             if (upload.getSize() > 5 * 1024 * 1024) throw new IOException();
             byte[] data = upload.getBytes();
-            try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
-                var readers = ImageIO.getImageReaders(stream);
-                if (!readers.hasNext()) throw new IOException();
-                var reader = readers.next();
-                try {
-                    reader.setInput(stream);
-                    String format = reader.getFormatName().toLowerCase(Locale.ROOT);
-                    int width = reader.getWidth(0), height = reader.getHeight(0);
-                    if (!Set.of("jpeg", "png").contains(format) || width > 4096 || height > 4096 || (long) width * height > 12000000 || reader.read(0) == null) throw new IOException();
-                    return new PhotoData("image/" + format, data);
-                } finally { reader.dispose(); }
-            }
-        } catch (IOException | IllegalArgumentException e) { throw new IllegalArgumentException("concert.posterError"); }
+            return new PhotoData(ImageUploads.imageType(data, 4096, 12000000), data);
+        } catch (IOException | IllegalArgumentException exception) { throw new IllegalArgumentException("concert.posterError"); }
     }
 }

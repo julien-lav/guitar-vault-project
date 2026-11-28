@@ -166,6 +166,17 @@ class ShopTests {
         mvc.perform(get(thread(c)).with(user(outsider.getEmail()))).andExpect(status().isNotFound());
         mvc.perform(get("/shops/" + shop.getId())).andExpect(content().string(not(containsString("Vintage Strat"))));
     }
+    @Test void aNewOwnerCanPublishTheirOwnListingAfterTransfer() throws Exception {
+        var old = listing(true);
+        var transfer = transfers.propose(seller, instrument.getId(), buyer.getUsername(), true);
+        transfers.resolve(buyer, transfer.getId(), InstrumentTransfer.Status.ACCEPTED);
+        service.saveProfile(buyer, -1, profile());
+        var replacement = service.saveListing(buyer, null, -1, listingForm(), null);
+        mvc.perform(get(path(old))).andExpect(status().isNotFound());
+        mvc.perform(get(path(replacement))).andExpect(status().isOk());
+        assertThatThrownBy(() -> service.saveListing(buyer, null, -1, listingForm(), null))
+                .isInstanceOf(ResponseStatusException.class);
+    }
     @Test void invalidClockTimesSelfRequestsAndHiddenOrInactiveShopsAreRejected() {
         for (var entry : List.of(Map.entry("proposedTime", "2020-01-01T10:00"), Map.entry("timeZone", "Invalid/Zone"), Map.entry("proposedTime", "bad"))) {
             var form = new HashMap<>(proposal()); form.put(entry.getKey(), entry.getValue());

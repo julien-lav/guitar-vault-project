@@ -13,16 +13,18 @@ Si le lien a expiré, utilisez l’option de renvoi de vérification sur la page
 
 ## Trouver votre prochaine action
 
-- **Mon espace** donne accès au tableau de bord, au profil, aux instruments, documents, transferts, invitations, rendez-vous, atelier et demandes.
-- **Découvrir** ouvre les articles et les annuaires de studios, groupes et luthiers. Certains annuaires nécessitent une connexion.
-- La **cloche** ouvre les notifications. Ouvrez une notification pour rejoindre la demande ou proposition concernée.
+- Sur ordinateur, la **barre latérale** donne accès à votre collection, vos documents, souhaits et transferts. Sur mobile, ouvrez **Mon espace** pour afficher ces liens.
+- **Rendez-vous** regroupe **Chez le luthier** et **En boutique**. **Outils professionnels** donne accès à votre boutique, atelier, studios et demandes de studio ; **Projets musicaux** contient les groupes et invitations.
+- **Découvrir** ouvre les articles et les annuaires de boutiques vintage, luthiers, studios et groupes. Certains annuaires nécessitent une connexion.
+- L’**icône de compte (Mon compte)** permet de consulter votre profil, de le modifier et de vous déconnecter.
+- La **cloche** ouvre les notifications. Ouvrez une notification pour rejoindre sa demande ou proposition.
 - Le menu de langue permet de choisir **Français** ou **English** et mémorise votre choix.
 - **Aide et guides** reste accessible même lorsque vous êtes déconnecté.
 
-Le tableau de bord présente votre collection et des raccourcis vers vos groupes, studios et demandes. Les sections vides proposent de commencer à ajouter du contenu.
+Le tableau de bord présente d’abord **À votre attention** et les prochaines visites confirmées en atelier ou en boutique, avant les aperçus privés et les compteurs de votre collection. Ouvrez une action pour examiner un devis de réparation, un transfert ou une proposition d’horaire, répondre à une demande de studio ou à une invitation, ou lire une réponse de studio. Les propositions en attente ne sont pas des rendez-vous confirmés. Ouvrez **Projets musicaux** plus bas pour retrouver vos groupes, studios, projets et souhaits.
 
 ## Compléter votre profil
 
-Ouvrez votre profil depuis **Mon espace**, puis **Modifier mon profil**. Ajoutez un nom affiché, une présentation, vos activités, votre localisation et, si vous le souhaitez, des liens et une photo. Les autres membres connectés peuvent consulter votre profil de musicien. Votre email de compte n’est pas publié automatiquement comme contact.
+Ouvrez l’icône **Mon compte**, puis **Modifier mon profil**. Ajoutez un nom affiché, une présentation, vos activités, votre localisation et, si vous le souhaitez, des liens et une photo. Les autres membres connectés peuvent consulter votre profil de musicien. Votre email de compte n’est pas publié automatiquement comme contact.
 
 Suite : [ajouter un instrument](instruments.md), [gérer les documents](documents.md) ou [lire les questions fréquentes](faq.md).

@@ -16,6 +16,12 @@ Use `independent`, `with prompt`, `blocked` or `not attempted`. Time starts when
 
 | Phase / role | Goal | Outcome | Time | Guide used | Exact prompt, wrong turn or observation |
 | --- | --- | --- | --- | --- | --- |
+| Core / collector | Add guitar, private notes, photo and invoice | | | | |
+| Core / shop operator | Publish listing with asking price and public photo | | | | |
+| Core / collector and shop | Enquiry, proposal and confirmed viewing | | | | |
+| Core / collector and luthier | Request repair, quote and approval | | | | |
+| Core / collector and luthier | Decline extra work, revise and approve | | | | |
+| Core / luthier | Ready, collection and retained quote history | | | | |
 | Warm-up / owner and luthier | Appointment request, counter-proposal and confirmation | | | | |
 | 1 / owner | Add instrument, notes, photo and documents | | | | |
 | Preparation / luthier | Publish or find workshop | | | | |
@@ -33,6 +39,9 @@ Use `independent`, `with prompt`, `blocked` or `not attempted`. Time starts when
 
 | Item | Participant / action | Predicted readers | Observed readers after checking | Understood independently? |
 | --- | --- | --- | --- | --- |
+| Shop public listing versus private note, photo and invoice | | | | |
+| Shop conversation and proposed time | | | | |
+| Quote and extra-work approval | | | | |
 | Owner invoice | | | | |
 | Owner notes and photo | | | | |
 | Selected certificate before acceptance | | | | |

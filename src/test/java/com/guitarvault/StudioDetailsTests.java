@@ -93,10 +93,10 @@ class StudioDetailsTests {
         StudioPhoto first = photos.saveAndFlush(new StudioPhoto(studio, "image/png", png));
         StudioPhoto second = photos.saveAndFlush(new StudioPhoto(studio, "image/png", png));
         String path = "/studios/" + studio.getId();
-        mvc.perform(post(path).with(user(alice.getEmail())).with(csrf()).param("name", "Renamed"))
+        mvc.perform(post(path).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf()).param("name", "Renamed"))
                 .andExpect(redirectedUrl(path));
         assertThat(photos.findByStudioIdOrderByIdAsc(studio.getId())).hasSize(2);
-        mvc.perform(multipart(path).file(upload(image(3, 3))).with(user(alice.getEmail())).with(csrf())
+        mvc.perform(multipart(path).file(upload(image(3, 3))).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf())
                         .param("name", "Updated").param("removePhotos", first.getId().toString()))
                 .andExpect(redirectedUrl(path));
         photos.flush();
@@ -113,11 +113,11 @@ class StudioDetailsTests {
         byte[] png = image(2, 2);
         for (int index = 0; index < 5; index++) photos.saveAndFlush(new StudioPhoto(studio, "image/png", png));
         String path = "/studios/" + studio.getId();
-        mvc.perform(multipart(path).file(upload(png)).with(user(alice.getEmail())).with(csrf()).param("name", "Invalid change"))
+        mvc.perform(multipart(path).file(upload(png)).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf()).param("name", "Invalid change"))
                 .andExpect(status().isOk()).andExpect(model().attribute("error", "studio.photosError"));
         assertThat(studio.getName()).isEqualTo("Studio");
         Long removeId = photos.findByStudioIdOrderByIdAsc(studio.getId()).getFirst().getId();
-        mvc.perform(multipart(path).file(upload(png)).with(user(alice.getEmail())).with(csrf())
+        mvc.perform(multipart(path).file(upload(png)).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf())
                         .param("name", "Replacement").param("removePhotos", removeId.toString()))
                 .andExpect(redirectedUrl(path));
         photos.flush();
@@ -136,7 +136,7 @@ class StudioDetailsTests {
         Studio studio = create(alice, "Original");
         StudioPhoto existing = photos.saveAndFlush(new StudioPhoto(studio, "image/png", image(2, 2)));
         for (byte[] bytes : List.of("<svg>fake</svg>".getBytes(), new byte[5 * 1024 * 1024 + 1], image(10001, 1))) {
-            mvc.perform(multipart("/studios/" + studio.getId()).file(upload(bytes))
+            mvc.perform(multipart("/studios/" + studio.getId()).file(upload(bytes)).param("version", Long.toString(studio.getVersion()))
                             .with(user(alice.getEmail())).with(csrf()).param("name", "Keep my form")
                             .param("mixingRate", "100").param("pricingNotes", "My pricing details")
                             .param("removePhotos", existing.getId().toString()))
@@ -160,7 +160,7 @@ class StudioDetailsTests {
         mvc.perform(multipart("/studios/" + other.getId()).file(upload(png)).with(user(alice.getEmail())).with(csrf())
                         .param("name", "Hijacked"))
                 .andExpect(status().isNotFound());
-        mvc.perform(post("/studios/" + own.getId()).with(user(alice.getEmail())).with(csrf())
+        mvc.perform(post("/studios/" + own.getId()).param("version", Long.toString(own.getVersion())).with(user(alice.getEmail())).with(csrf())
                         .param("name", "Changed").param("removePhotos", photo.getId().toString()))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/studios/" + own.getId() + "/photos/" + photo.getId()).with(user(alice.getEmail())))
@@ -195,7 +195,7 @@ class StudioDetailsTests {
         assertThat(studio.getCapacity()).isEqualTo(1000);
         assertThat(studio.getMixingRate()).isEqualByComparingTo("0");
         assertThat(studio.getMasteringRate()).isEqualByComparingTo("999999.99");
-        mvc.perform(post("/studios/" + studio.getId()).with(user(alice.getEmail())).with(csrf()).param("name", "Cleared"))
+        mvc.perform(post("/studios/" + studio.getId()).param("version", Long.toString(service.find(studio.getId()).getVersion())).with(user(alice.getEmail())).with(csrf()).param("name", "Cleared"))
                 .andExpect(status().is3xxRedirection());
         studios.flush();
         entityManager.clear();

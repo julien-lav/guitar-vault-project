@@ -121,6 +121,15 @@ img { max-width: 100%; }
 .v-stat + .v-stat { border-left: 1px solid var(--v-line); }
 .v-stat-number { font-family: var(--v-serif); font-size: 34px; line-height: 1.1; color: var(--v-ink); }
 .v-stat-label { display: block; color: var(--v-muted); font-size: 12px; }
+.v-dashboard-priorities { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: 24px; margin-bottom: 30px; }
+.v-dashboard-priorities > * { min-width: 0; }
+.v-attention-card { border-top: 3px solid #345a4e; }
+.v-dashboard-priorities .v-task-list strong { font-size: 14px; }
+.v-dashboard-priorities .v-task-list small { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.v-dashboard-priorities .v-visit-detail strong { font-size: 14px; }
+.v-dashboard-priorities .v-visit-detail span { font-size: 12px; line-height: 1.5; }
+.v-dashboard-priorities a:focus-visible { outline: 2px solid #345a4e; outline-offset: 4px; border-radius: 4px; }
+@media (max-width: 1050px) { .v-dashboard-priorities { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .v-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); align-items: start; gap: 28px; }
 .v-dashboard-grid > *, .v-dashboard-side > * { min-width: 0; }
 .v-dashboard-side { display: grid; gap: 22px; }
@@ -264,3 +273,132 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .v-instrument-card { transition: none; } .v-instrument-card:hover { transform: none; } }
 .vault .actions { flex-wrap: wrap; }
 .ui\:dui-btn { white-space: normal; height: auto; min-height: 2.6rem; padding-block: .6rem; }
+
+/* Shop, visit and repair journeys share the collection's warm visual system. */
+.v-commerce h1, .v-visits h1, .v-service h1 { font-family: var(--v-serif); font-size: clamp(30px, 3.2vw, 42px); line-height: 1.2; }
+.v-commerce, .v-visits, .v-service { overflow-wrap: anywhere; }
+.v-sale-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); grid-template-areas: 'heading heading' 'image summary' 'description summary'; gap: 28px; align-items: start; }
+.v-sale-heading { grid-area: heading; margin-bottom: 0; }
+.v-sale-summary { grid-area: summary; }
+.v-sale-offer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.v-sale-image { grid-area: image; }
+.v-sale-description { grid-area: description; }
+.v-price-hint { margin-top: 20px; }
+.v-sale-layout > *, .v-conversation-layout > * { min-width: 0; }
+.v-sale-image { grid-template-columns: minmax(0, 1fr); min-height: 380px; display: grid; place-content: center; justify-items: center; background: #eee9df; border: 1px solid var(--v-line); border-radius: 14px; overflow: hidden; }
+.v-sale-image .shop-detail-photo { display: block; width: 100%; height: 440px; max-height: none; object-fit: contain; margin: 0; border: 0; border-radius: 0; }
+.v-sale-image > .v-icon { width: 120px; height: 120px; color: #a99575; stroke-width: 1; }
+.v-sale-image > p { color: var(--v-muted); }
+.v-sale-description { margin-top: 0; }
+.v-sale-summary .v-asking-price { font-family: var(--v-serif); font-size: clamp(28px, 3vw, 38px); color: var(--v-ink); line-height: 1.2; margin: 12px 0; }
+.v-sale-summary .eyebrow { margin: 0; }
+.v-seller { display: flex; align-items: flex-start; gap: 12px; border-top: 1px solid var(--v-line); padding-top: 22px; margin-top: 24px; }
+.v-seller > .v-icon { color: var(--v-accent); margin-top: 2px; }
+.v-seller a { color: var(--v-ink); font-weight: 650; text-decoration: none; }
+.v-seller p { margin: 5px 0 0; font-size: 13px; }
+.v-sale-actions { display: grid; gap: 12px; margin-top: 25px; }
+.v-context-note { display: flex; align-items: flex-start; gap: 9px; color: var(--v-muted); font-size: 12px; margin: 24px 0 0; }
+.v-context-note .v-icon { width: 17px; height: 17px; margin-top: 3px; }
+.v-commerce .badge[data-stock='RESERVED'] { background: #f3e4c7; color: #6e471b; }
+.v-commerce .badge[data-stock='SOLD'] { background: #e7e4de; color: #625d54; }
+.v-stock-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.v-commerce .v-stock-card { padding: 0; overflow: hidden; margin: 0; }
+.v-stock-link { display: block; text-decoration: none; height: 100%; }
+.v-stock-link:hover h3 { color: var(--v-accent); text-decoration: underline; }
+.v-stock-image { aspect-ratio: 4/3; background: #eee9df; display: grid; place-items: center; position: relative; }
+.v-stock-image .shop-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; border-radius: 0; margin: 0; }
+.v-stock-image > .v-icon { width: 75px; height: 75px; color: #a99575; stroke-width: 1; }
+.v-stock-caption { padding: 20px; }
+.v-stock-caption h3 { color: var(--v-ink); margin: 14px 0 8px; font-size: 17px; }
+.v-stock-caption .shop-price { color: var(--v-ink); margin-bottom: 0; }
+.v-stock-caption .muted { font-size: 12px; }
+.v-directory-grid { gap: 22px; }
+.v-directory-card > .v-icon { color: var(--v-accent); width: 28px; height: 28px; }
+.v-directory-card h2 { font-family: var(--v-serif); font-size: 25px; }
+.v-directory-card h2 a { color: var(--v-ink); text-decoration: none; }
+.v-directory-card h2 a:hover { text-decoration: underline; }
+.v-directory-card .instrument-text { max-height: 9.3em; overflow: auto; font-size: 13px; color: var(--v-muted); }
+.v-shop-profile { max-width: 850px; }
+.v-guided-form { max-width: 860px; }
+.v-guided-form form > h2 { font-family: var(--v-serif); font-size: 24px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--v-line); }
+.v-guided-form form > h2:first-of-type { border: 0; padding-top: 0; margin-top: 0; }
+.v-guided-form form > input:not([type='hidden']), .v-guided-form form > select, .v-guided-form form > textarea { margin-bottom: 20px; }
+.v-conversation-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 26px; align-items: start; }
+.v-thread-column > .panel, .v-visit-tools > .panel { margin-top: 0; margin-bottom: 22px; }
+.v-visit-tools .fields { grid-template-columns: minmax(0, 1fr); }
+.v-visit-tools .actions { align-items: flex-end; }
+.v-visit-tools input, .v-visit-tools select { min-width: 0; max-width: 100%; }
+.v-visit-tools :is(input, select, textarea) + button, .v-thread-column textarea + button { margin-top: 16px; }
+.vault .v-time-summary { border-left: 4px solid #345a4e; padding: 24px 28px; }
+.v-time-summary h2 { font-size: 14px; color: var(--v-muted); margin-top: 0; }
+.v-time-summary > p:has(> time) { font-size: 23px; font-family: var(--v-serif); margin: 12px 0; }
+.v-time-summary > p:has(> time) strong, .v-time-summary > p:has(> time) span { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; white-space: normal; }
+.v-next-action { color: #345a4e; font-size: 14px; line-height: 1.7; }
+.v-time-summary .actions { margin-top: 20px; }
+.v-thread-column .appointment-message { border: 0; border-left: 2px solid #e5e0d6; margin: 24px 0 0 5px; padding: 0 0 12px 20px; }
+.v-thread-column .appointment-message > p:first-child { color: var(--v-muted); font-size: 12px; }
+.v-thread-column .appointment-message strong { color: var(--v-ink); }
+.v-thread-column .appointment-message .instrument-text { font-size: 14px; }
+.v-service .workshop-job { border-top: 3px solid #345a4e; }
+.v-workshop-name { margin: 0; color: var(--v-muted); font-size: 14px; }
+.v-request-details > summary, .v-job-history > summary { cursor: pointer; font-weight: 600; }
+.v-request-details > summary:focus-visible, .v-job-history > summary:focus-visible { outline: 2px solid #345a4e; outline-offset: 5px; }
+.v-job-history { border-top: 1px solid var(--v-line); padding-top: 20px; margin-top: 24px; }
+.v-workshop-privacy { margin-top: 24px; }
+.v-job-state { padding: 12px 0 18px; }
+.v-job-state .v-next-action { margin-bottom: 0; }
+.v-job-state .badge[data-stage='CHANGE_PENDING'], .v-job-state .badge[data-stage='CHANGE_DECLINED'] { background: #f3e4c7; color: #6e471b; }
+.v-job-state .badge[data-stage='CANCELLED'], .v-job-state .badge[data-stage='QUOTE_DECLINED'] { background: #e7e4de; color: #625d54; }
+.v-quote-summary { background: #f7f5ef; border: 1px solid var(--v-line); border-radius: 10px; padding: 24px; margin-bottom: 24px; }
+.v-quote-summary h3 { margin: 0; font-size: 13px; color: var(--v-muted); }
+.v-quote-summary .v-quote-amount { font-family: var(--v-serif); font-size: 32px; margin: 14px 0; color: var(--v-ink); }
+.workshop-job > form { border-top: 1px solid var(--v-line); padding-top: 24px; margin-top: 24px; }
+.workshop-job form > button, .workshop-job form > .actions { margin-top: 16px; }
+.workshop-job .workshop-change { padding: 24px; border: 1px solid #d7b778; border-left: 4px solid #b47d2b; background: #faf2df; border-radius: 10px; }
+.workshop-change > h3 { margin-top: 0; }
+.v-cancel-job { border-top: 1px solid var(--v-line); padding-top: 20px; margin-top: 28px; }
+.v-cancel-job summary { cursor: pointer; color: var(--v-muted); font-size: 13px; }
+.v-cancel-job form { margin-top: 18px; }
+.workshop-job .job-events { padding-left: 22px; }
+.workshop-job .job-events > li { border-left: 2px solid var(--v-line); padding: 0 0 16px 22px; margin: 0; }
+.workshop-job .job-events > li::marker { color: #9b8e78; }
+.workshop-job .job-events > li > p:first-child { font-size: 12px; color: var(--v-muted); }
+.workshop-job .job-events strong { color: var(--v-ink); }
+@media (max-width: 1150px) { .v-stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .v-sale-layout, .v-conversation-layout { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 20px; } }
+@media (max-width: 1050px) { .v-sale-layout, .v-conversation-layout { grid-template-columns: minmax(0, 1fr); } .v-sale-image .shop-detail-photo { height: 360px; } }
+@media (max-width: 650px) { .v-stock-grid { grid-template-columns: minmax(0, 1fr); } .v-sale-image { min-height: 260px; } .v-sale-image .shop-detail-photo { height: 300px; } .vault .v-time-summary { padding: 20px; } .v-time-summary > p:has(> time) { font-size: 21px; } .v-quote-summary { padding: 20px; } .workshop-job .v-quote-amount { font-size: 28px; } }
+
+.v-conversation-layout:not(:has(> aside)) { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 1050px) {
+  .v-sale-layout { grid-template-areas: 'heading' 'offer' 'image' 'contact' 'description'; }
+  /* Keep one price and set of contact links; only the generic wrapper disappears. */
+  .v-sale-summary { display: contents; }
+  .v-sale-offer { grid-area: offer; }
+  .v-sale-offer .v-asking-price { margin-bottom: 0; }
+  .v-sale-contact { grid-area: contact; border: 1px solid var(--v-line); border-radius: 12px; background: var(--v-surface); padding: 24px; }
+  .v-sale-contact .v-seller { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+@media (max-width: 650px) {
+  .v-sale-layout { gap: 22px; }
+  .v-sale-contact { padding: 20px; }
+}
+
+.v-shop-identity { color: var(--v-muted); font-size: 14px; overflow-wrap: anywhere; }
+.v-shop-workspace .v-stock-actions { margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+.v-shop-workspace .v-stock-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; }
+.v-stock-details { min-width: 0; }
+.v-stock-details h3 { margin: 0 0 10px; font-size: 17px; overflow-wrap: anywhere; }
+.v-stock-details .v-stock-price { font-size: 19px; font-weight: 600; margin: 0 0 12px; overflow-wrap: anywhere; }
+.v-stock-status { display: flex; gap: 8px; flex-wrap: wrap; }
+.v-stock-status [data-stock='RESERVED'] { background: #f3e4c7; color: #6e471b; }
+.v-stock-status [data-stock='SOLD'] { background: #e7e4de; color: #625d54; }
+.v-stock-row-actions { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; flex-shrink: 0; }
+.v-stock-row-actions > a:last-child:not(.button) { font-size: 13px; }
+.v-shop-settings > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.v-shop-settings > summary:focus-visible, .v-stock-row a:focus-visible { outline: 2px solid #345a4e; outline-offset: 4px; }
+.v-stock-empty { color: var(--v-muted); line-height: 1.6; }
+@media (max-width: 650px) {
+  .v-shop-workspace .v-stock-row { flex-direction: column; align-items: stretch; gap: 18px; }
+  .v-stock-row-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 18px; }
+}

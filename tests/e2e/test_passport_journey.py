@@ -131,9 +131,14 @@ class Journey:
                 raise RuntimeError(f"Application exited during startup; see {self.artifacts / 'server.log'}")
             log = (self.artifacts / "server.log").read_text(errors="replace")
             if "Fixtures chargées" in log:
-                with opener.open(self.base_url + "/login", timeout=3) as response:
-                    if response.status == 200:
-                        return
+                try:
+                    with opener.open(self.base_url + "/login", timeout=3) as response:
+                        if response.status == 200:
+                            return
+                except OSError:
+                    # First template rendering can outlast one probe on a busy host.
+                    # Keep retrying until the overall startup deadline.
+                    pass
             time.sleep(0.5)
         raise TimeoutError(f"Application did not become ready; see {self.artifacts / 'server.log'}")
 
@@ -216,6 +221,149 @@ class Journey:
         expect(page.locator(".assessment-revision")).to_have_count(2 if correction else 1)
         expect(page.locator(".assessment-revision").first).to_contain_text(findings)
 
+    def repair_journey(self, owner, luthier, instrument_path, workshop_id):
+        with self.step("Owner requests an authenticity assessment; luthier receives only the selected request"):
+            owner.get_by_role("link", name="Request a luthier intervention", exact=True).click()
+            owner.locator("#luthierId").select_option(workshop_id)
+            owner.locator("#kind").select_option("AUTHENTICITY")
+            owner.locator("#description").fill(PRIVATE_REQUEST)
+            owner.get_by_role("button", name="Send request", exact=True).click()
+            expect(owner).to_have_url(re.compile(r"/interventions/\d+$"))
+            intervention_path = urlparse(owner.url).path
+            self.goto(luthier, "/interventions")
+            luthier.get_by_role("link", name=NAME, exact=True).click()
+            expect(luthier.locator("main")).to_contain_text(PRIVATE_REQUEST)
+            assert luthier.locator(".v-request-details").evaluate("el => el.open")
+            expect(luthier.locator("main")).not_to_contain_text(PRIVATE_NOTES)
+            self.probe("luthier", instrument_path, 404)
+            self.probe("buyer", intervention_path, 404)
+
+        with self.step("Workshop records intake, revises a quote, receives approval and tracks work"):
+            luthier.locator("#intake-notes").fill("WORKSHOP-PRIVATE: received in hard case, worn strings")
+            luthier.get_by_role("button", name="Record instrument intake", exact=True).click()
+            luthier.locator("#quote-amount").fill("150.00")
+            luthier.locator("#quote-scope").fill("WORKSHOP-PRIVATE: inspection and setup, tax included")
+            luthier.get_by_role("button", name="Send or revise quote", exact=True).click()
+            self.goto(owner, intervention_path)
+            expect(owner.locator(".workshop-job")).to_contain_text("150.00 EUR")
+            expect(owner.locator(".v-quote-summary")).to_contain_text("150.00 EUR")
+            expect(owner.locator(".v-job-state")).to_contain_text("The owner must approve this quote")
+            for width in (320, 390, 768, 1365):
+                owner.set_viewport_size({"width": width, "height": 950})
+                quote = owner.locator(".v-quote-summary")
+                decision = owner.get_by_role("button", name="Approve this quote", exact=True)
+                expect(quote).to_be_visible()
+                expect(quote).to_contain_text("inspection and setup, tax included")
+                assert not owner.locator(".v-request-details").evaluate("el => el.open")
+                assert not owner.locator(".v-job-history").evaluate("el => el.open")
+                assert quote.bounding_box()["y"] < decision.bounding_box()["y"]
+                assert decision.bounding_box()["y"] < owner.locator(".v-request-details").bounding_box()["y"]
+                assert owner.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            history_toggle = owner.locator(".v-job-history > summary")
+            history_toggle.focus()
+            history_toggle.press("Enter")
+            expect(owner.locator(".job-events")).to_be_visible()
+            expect(owner.locator(".job-events")).to_contain_text("150.00 EUR")
+            history_toggle.press("Enter")
+            request_toggle = owner.locator(".v-request-details > summary")
+            request_toggle.focus()
+            request_toggle.press("Space")
+            expect(owner.locator(".v-request-details .instrument-text")).to_be_visible()
+            expect(owner.locator(".v-request-details")).to_contain_text(PRIVATE_REQUEST)
+            request_toggle.press("Space")
+            owner.evaluate("window.scrollTo(0, 0)")
+            self.screenshot("owner", "02l-owner-quote.png")
+            owner.set_viewport_size({"width": 390, "height": 844})
+            assert owner.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Repair quote overflows viewport"
+            self.screenshot("owner", "02m-owner-quote-mobile.png")
+            owner.set_viewport_size({"width": 1365, "height": 950})
+
+            owner.get_by_role("button", name="Decline this quote", exact=True).click()
+            self.goto(luthier, intervention_path)
+            luthier.locator("#quote-amount").fill("125.50")
+            luthier.locator("#quote-scope").fill("WORKSHOP-PRIVATE: inspection only, tax included")
+            luthier.get_by_role("button", name="Send or revise quote", exact=True).click()
+            self.goto(owner, intervention_path)
+            owner.get_by_role("button", name="Approve this quote", exact=True).click()
+            self.goto(luthier, intervention_path)
+            luthier.get_by_role("button", name="Start work", exact=True).click()
+            luthier.locator("#progress-notes").fill("WORKSHOP-PRIVATE: inspection in progress")
+            luthier.get_by_role("button", name="Record progress", exact=True).click()
+            self.screenshot("luthier", "02c-workshop-progress.png")
+            self.probe("buyer", intervention_path, 404)
+            self.probe("administrator", intervention_path, 404)
+
+        with self.step("Additional work pauses repair; owner refuses then approves revised terms without losing the original agreement"):
+            completion = (datetime.now(timezone.utc) + timedelta(days=10)).date().isoformat()
+            def propose_change(total, scope):
+                luthier.locator("#change-reason").fill("WORKSHOP-PRIVATE: concealed damage discovered")
+                luthier.locator("#change-total").fill(total)
+                luthier.locator("#change-completion").fill(completion)
+                luthier.locator("#change-scope").fill(scope)
+                luthier.get_by_role("button", name="Propose additional work", exact=True).click()
+            propose_change("180.00", "WORKSHOP-PRIVATE: inspection and brace repair")
+            expect(luthier.locator("#progress-notes")).to_have_count(0)
+            expect(luthier.get_by_role("button", name="Notify owner: ready for collection", exact=True)).to_have_count(0)
+            self.goto(owner, "/notifications")
+            owner.get_by_role("button", name="Workshop update: " + NAME, exact=True).first.click()
+            owner.get_by_role("button", name="Decline this change", exact=True).click()
+            self.goto(luthier, intervention_path)
+            expect(luthier.locator(".workshop-job")).to_contain_text("Change declined — work paused")
+            luthier.locator("#resume-reason").fill("WORKSHOP-PRIVATE: original inspection can safely proceed")
+            luthier.get_by_role("button", name="Resume existing approved work only", exact=True).click()
+            propose_change("185.50", "WORKSHOP-PRIVATE: inspection and optional brace repair")
+            propose_change("190.50", "WORKSHOP-PRIVATE: inspection, brace repair and parts, tax included")
+            owner.set_viewport_size({"width": 390, "height": 844})
+            self.goto(owner, intervention_path + "?lang=fr")
+            expect(owner.locator(".workshop-job")).to_contain_text("Travaux suspendus")
+            expect(owner.locator(".v-quote-summary")).to_contain_text("Accord actuellement accepté")
+            expect(owner.locator(".v-quote-summary")).to_contain_text("125.50 EUR")
+            expect(owner.locator(".workshop-change")).to_contain_text("190.50 EUR")
+            expect(owner.locator(".workshop-change")).to_be_visible()
+            assert not owner.locator(".v-job-history").evaluate("el => el.open")
+            assert owner.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            self.screenshot("owner", "02d-additional-work-mobile-fr.png")
+            owner.set_viewport_size({"width": 1365, "height": 950})
+            self.goto(owner, intervention_path + "?lang=en")
+            owner.get_by_role("button", name="Approve revised agreement and resume work", exact=True).click()
+            expect(owner.locator(".workshop-job")).to_contain_text("190.50 EUR")
+            expect(owner.locator(".job-events")).to_contain_text("125.50 EUR")
+            self.goto(luthier, intervention_path)
+            expect(luthier.locator("#progress-notes")).to_be_visible()
+
+        with self.step("Luthier records an assessment and then a correction without replacing the first revision"):
+            self.report(luthier, ORIGINAL)
+            original_report_time = luthier.locator(".assessment-revision time").get_attribute("datetime")
+            self.screenshot("luthier", "03-original-report.png")
+            self.report(luthier, CORRECTED, correction=True)
+            expect(luthier.locator(".assessment-revision").first).to_contain_text("Current report")
+            expect(luthier.locator(".assessment-revision").last).to_contain_text("Previous report")
+            expect(luthier.locator(".assessment-revision").last).to_contain_text(ORIGINAL)
+            expect(luthier.locator(".assessment-revision").last.locator("time")).to_have_attribute("datetime", original_report_time)
+            self.screenshot("luthier", "04-corrected-report.png")
+            self.goto(owner, intervention_path)
+            expect(owner.locator(".assessment-revision")).to_have_count(2)
+
+        with self.step("Owner is notified that the instrument is ready and workshop records collection"):
+            self.goto(luthier, intervention_path)
+            luthier.locator("#progress-notes").fill("WORKSHOP-PRIVATE: ready, collect after 10am")
+            luthier.get_by_role("button", name="Notify owner: ready for collection", exact=True).click()
+            self.goto(owner, "/notifications")
+            owner.get_by_role("button", name="Workshop update: " + NAME, exact=True).first.click()
+            expect(owner.locator(".workshop-job")).to_contain_text("Ready for collection")
+            owner.set_viewport_size({"width": 390, "height": 844})
+            self.goto(owner, intervention_path + "?lang=fr")
+            expect(owner.locator(".workshop-job")).to_contain_text("Prêt à être retiré")
+            assert owner.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            self.screenshot("owner", "04b-workshop-ready-mobile-fr.png")
+            owner.set_viewport_size({"width": 1365, "height": 950})
+            self.goto(owner, intervention_path + "?lang=en")
+            luthier.get_by_role("button", name="Record collection", exact=True).click()
+            expect(luthier.locator(".workshop-job")).to_contain_text("Collected")
+            expect(luthier.locator(".job-events li")).to_have_count(15)
+
+        return intervention_path, original_report_time
+
     def scenario(self, browser):
         with self.step("Log in as two members and a luthier using separate browser sessions"):
             owner = self.add_actor(browser, "owner", "user")
@@ -291,6 +439,7 @@ class Journey:
             expect(owner).to_have_url(re.compile(r"/appointments/\d+$"))
             appointment_path = urlparse(owner.url).path
             expect(owner.get_by_role("button", name="Confirm this time", exact=True)).to_have_count(0)
+            expect(owner.locator(".v-time-summary")).to_contain_text("waiting for the other participant")
             self.probe("buyer", appointment_path, 404)
             self.probe("administrator", appointment_path, 404)
             self.goto(luthier, "/notifications")
@@ -306,6 +455,8 @@ class Journey:
             luthier.get_by_role("button", name="Send new time proposal", exact=True).click()
             expect(luthier.get_by_role("button", name="Confirm this time", exact=True)).to_have_count(0)
             self.goto(owner, appointment_path)
+            expect(owner.locator(".v-time-summary")).to_contain_text("This proposal needs your response")
+            self.screenshot("owner", "01c-appointment-approval.png")
             owner.get_by_role("button", name="Confirm this time", exact=True).click()
             expect(owner.locator(".badge")).to_have_text("Confirmed")
             expect(owner.locator(".appointment-message")).to_have_count(3)
@@ -457,7 +608,7 @@ class Journey:
             owner.get_by_role("link", name="View public shop", exact=True).click()
             shop_path = urlparse(owner.url).path
             self.screenshot("owner", "02e-vintage-shop.png")
-            owner.get_by_role("link", name=NAME, exact=True).click()
+            owner.get_by_role("link", name=re.compile(re.escape(NAME))).click()
             shop_listing_path = urlparse(owner.url).path
             guest = self.pages["anonymous"]
             self.goto(guest, shop_listing_path + "?lang=en")
@@ -469,6 +620,20 @@ class Journey:
             self.probe("anonymous", photo_path, 302)
             self.probe("anonymous", shop_path + "/appointments/new", 302)
             self.screenshot("anonymous", "02f-public-shop-listing.png")
+            for width in (1024, 390):
+                guest.set_viewport_size({"width": width, "height": 844})
+                expect(guest.locator(".v-sale-summary")).to_contain_text("4995.50 EUR")
+                expect(guest.get_by_role("link", name="Ask about this instrument", exact=True)).to_be_visible()
+                assert guest.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Public listing overflows viewport"
+                offer = guest.locator(".v-sale-offer").bounding_box()
+                image = guest.locator(".v-sale-image").bounding_box()
+                contact = guest.locator(".v-sale-contact").bounding_box()
+                description = guest.locator(".v-sale-description").bounding_box()
+                assert offer["y"] + offer["height"] <= image["y"], "Mobile price should precede the photo"
+                assert contact["y"] + contact["height"] <= description["y"], "Contact actions should precede the description"
+            self.screenshot("anonymous", "02k-listing-mobile.png")
+            guest.set_viewport_size({"width": 1365, "height": 950})
+
 
         with self.step("Buyer contacts vintage shop about a listing and privately agrees a viewing with its operator"):
             self.goto(buyer, shop_listing_path)
@@ -484,6 +649,7 @@ class Journey:
             owner.locator("#shop-proposal-message").fill("SHOP-PRIVATE: please visit our showroom at this time")
             owner.get_by_role("button", name="Send new time proposal", exact=True).click()
             self.goto(buyer, shop_thread_path)
+            expect(buyer.locator(".v-time-summary")).to_contain_text("This proposal needs your response")
             buyer.get_by_role("button", name="Confirm this time", exact=True).click()
             expect(buyer.locator(".page-header")).to_contain_text("Confirmed")
             buyer.set_viewport_size({"width": 390, "height": 844})
@@ -519,107 +685,7 @@ class Journey:
             expect(guest.locator("main")).not_to_contain_text("Shop stock Les Paul")
             self.goto(owner, instrument_path)
 
-        with self.step("Owner requests an authenticity assessment; luthier receives only the selected request"):
-            owner.get_by_role("link", name="Request a luthier intervention", exact=True).click()
-            owner.locator("#luthierId").select_option(workshop_id)
-            owner.locator("#kind").select_option("AUTHENTICITY")
-            owner.locator("#description").fill(PRIVATE_REQUEST)
-            owner.get_by_role("button", name="Send request", exact=True).click()
-            expect(owner).to_have_url(re.compile(r"/interventions/\d+$"))
-            intervention_path = urlparse(owner.url).path
-            self.goto(luthier, "/interventions")
-            luthier.get_by_role("link", name=NAME, exact=True).click()
-            expect(luthier.locator("main")).to_contain_text(PRIVATE_REQUEST)
-            expect(luthier.locator("main")).not_to_contain_text(PRIVATE_NOTES)
-            self.probe("luthier", instrument_path, 404)
-            self.probe("buyer", intervention_path, 404)
-
-        with self.step("Workshop records intake, revises a quote, receives approval and tracks work"):
-            luthier.locator("#intake-notes").fill("WORKSHOP-PRIVATE: received in hard case, worn strings")
-            luthier.get_by_role("button", name="Record instrument intake", exact=True).click()
-            luthier.locator("#quote-amount").fill("150.00")
-            luthier.locator("#quote-scope").fill("WORKSHOP-PRIVATE: inspection and setup, tax included")
-            luthier.get_by_role("button", name="Send or revise quote", exact=True).click()
-            self.goto(owner, intervention_path)
-            expect(owner.locator(".workshop-job")).to_contain_text("150.00 EUR")
-            owner.get_by_role("button", name="Decline this quote", exact=True).click()
-            self.goto(luthier, intervention_path)
-            luthier.locator("#quote-amount").fill("125.50")
-            luthier.locator("#quote-scope").fill("WORKSHOP-PRIVATE: inspection only, tax included")
-            luthier.get_by_role("button", name="Send or revise quote", exact=True).click()
-            self.goto(owner, intervention_path)
-            owner.get_by_role("button", name="Approve this quote", exact=True).click()
-            self.goto(luthier, intervention_path)
-            luthier.get_by_role("button", name="Start work", exact=True).click()
-            luthier.locator("#progress-notes").fill("WORKSHOP-PRIVATE: inspection in progress")
-            luthier.get_by_role("button", name="Record progress", exact=True).click()
-            self.screenshot("luthier", "02c-workshop-progress.png")
-            self.probe("buyer", intervention_path, 404)
-            self.probe("administrator", intervention_path, 404)
-
-        with self.step("Additional work pauses repair; owner refuses then approves revised terms without losing the original agreement"):
-            completion = (datetime.now(timezone.utc) + timedelta(days=10)).date().isoformat()
-            def propose_change(total, scope):
-                luthier.locator("#change-reason").fill("WORKSHOP-PRIVATE: concealed damage discovered")
-                luthier.locator("#change-total").fill(total)
-                luthier.locator("#change-completion").fill(completion)
-                luthier.locator("#change-scope").fill(scope)
-                luthier.get_by_role("button", name="Propose additional work", exact=True).click()
-            propose_change("180.00", "WORKSHOP-PRIVATE: inspection and brace repair")
-            expect(luthier.locator("#progress-notes")).to_have_count(0)
-            expect(luthier.get_by_role("button", name="Notify owner: ready for collection", exact=True)).to_have_count(0)
-            self.goto(owner, "/notifications")
-            owner.get_by_role("button", name="Workshop update: " + NAME, exact=True).first.click()
-            owner.get_by_role("button", name="Decline this change", exact=True).click()
-            self.goto(luthier, intervention_path)
-            expect(luthier.locator(".workshop-job")).to_contain_text("Change declined — work paused")
-            luthier.locator("#resume-reason").fill("WORKSHOP-PRIVATE: original inspection can safely proceed")
-            luthier.get_by_role("button", name="Resume existing approved work only", exact=True).click()
-            propose_change("185.50", "WORKSHOP-PRIVATE: inspection and optional brace repair")
-            propose_change("190.50", "WORKSHOP-PRIVATE: inspection, brace repair and parts, tax included")
-            owner.set_viewport_size({"width": 390, "height": 844})
-            self.goto(owner, intervention_path + "?lang=fr")
-            expect(owner.locator(".workshop-job")).to_contain_text("Travaux suspendus")
-            assert owner.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-            self.screenshot("owner", "02d-additional-work-mobile-fr.png")
-            owner.set_viewport_size({"width": 1365, "height": 950})
-            self.goto(owner, intervention_path + "?lang=en")
-            owner.get_by_role("button", name="Approve revised agreement and resume work", exact=True).click()
-            expect(owner.locator(".workshop-job")).to_contain_text("190.50 EUR")
-            expect(owner.locator(".job-events")).to_contain_text("125.50 EUR")
-            self.goto(luthier, intervention_path)
-            expect(luthier.locator("#progress-notes")).to_be_visible()
-
-        with self.step("Luthier records an assessment and then a correction without replacing the first revision"):
-            self.report(luthier, ORIGINAL)
-            original_report_time = luthier.locator(".assessment-revision time").get_attribute("datetime")
-            self.screenshot("luthier", "03-original-report.png")
-            self.report(luthier, CORRECTED, correction=True)
-            expect(luthier.locator(".assessment-revision").first).to_contain_text("Current report")
-            expect(luthier.locator(".assessment-revision").last).to_contain_text("Previous report")
-            expect(luthier.locator(".assessment-revision").last).to_contain_text(ORIGINAL)
-            expect(luthier.locator(".assessment-revision").last.locator("time")).to_have_attribute("datetime", original_report_time)
-            self.screenshot("luthier", "04-corrected-report.png")
-            self.goto(owner, intervention_path)
-            expect(owner.locator(".assessment-revision")).to_have_count(2)
-
-        with self.step("Owner is notified that the instrument is ready and workshop records collection"):
-            self.goto(luthier, intervention_path)
-            luthier.locator("#progress-notes").fill("WORKSHOP-PRIVATE: ready, collect after 10am")
-            luthier.get_by_role("button", name="Notify owner: ready for collection", exact=True).click()
-            self.goto(owner, "/notifications")
-            owner.get_by_role("button", name="Workshop update: " + NAME, exact=True).first.click()
-            expect(owner.locator(".workshop-job")).to_contain_text("Ready for collection")
-            owner.set_viewport_size({"width": 390, "height": 844})
-            self.goto(owner, intervention_path + "?lang=fr")
-            expect(owner.locator(".workshop-job")).to_contain_text("Prêt à être retiré")
-            assert owner.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-            self.screenshot("owner", "04b-workshop-ready-mobile-fr.png")
-            owner.set_viewport_size({"width": 1365, "height": 950})
-            self.goto(owner, intervention_path + "?lang=en")
-            luthier.get_by_role("button", name="Record collection", exact=True).click()
-            expect(luthier.locator(".workshop-job")).to_contain_text("Collected")
-            expect(luthier.locator(".job-events li")).to_have_count(15)
+        intervention_path, original_report_time = self.repair_journey(owner, luthier, instrument_path, workshop_id)
 
         with self.step("Luthier keeps an invoice private and explicitly shares evidence with future report readers"):
             self.goto(luthier, intervention_path)

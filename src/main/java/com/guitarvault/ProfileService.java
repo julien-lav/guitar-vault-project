@@ -1,14 +1,11 @@
 package com.guitarvault;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import javax.imageio.ImageIO;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ProfileService {
     private final UserRepository users;
     private final ProfilePhotoRepository photos;
+    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
 
     public ProfileService(UserRepository users, ProfilePhotoRepository photos) {
         this.users = users;
@@ -58,7 +56,10 @@ public class ProfileService {
     @Transactional
     public void save(Long ownerId, Map<String, String> form, List<String> activityNames,
                      MultipartFile upload, boolean removePhoto) {
-        User user = enabledUser(ownerId);
+        User user = users.findForUpdate(ownerId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        // The request may already have loaded this account before a security change committed.
+        entityManager.refresh(user);
+        if (!user.isEnabled()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if (form.get("displayName").length() > 100 || form.get("instrument").length() > 255
                 || form.get("city").length() > 100 || form.get("country").length() > 100 || form.get("bio").length() > 1000) {
             throw new IllegalArgumentException("profile.fieldsError");
@@ -127,22 +128,7 @@ public class ProfileService {
         try {
             if (upload.getSize() > 5 * 1024 * 1024) throw new IOException();
             byte[] data = upload.getBytes();
-            try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
-                var readers = ImageIO.getImageReaders(stream);
-                if (!readers.hasNext()) throw new IOException();
-                var reader = readers.next();
-                try {
-                    reader.setInput(stream);
-                    String format = reader.getFormatName().toLowerCase(Locale.ROOT);
-                    if (!Set.of("jpeg", "png").contains(format) || reader.getWidth(0) > 4096 || reader.getHeight(0) > 4096
-                            || (long) reader.getWidth(0) * reader.getHeight(0) > 12000000 || reader.read(0) == null) {
-                        throw new IOException();
-                    }
-                    return new PhotoData("image/" + format, data);
-                } finally { reader.dispose(); }
-            }
-        } catch (IOException | IllegalArgumentException exception) {
-            throw new IllegalArgumentException("profile.photoError");
-        }
+            return new PhotoData(ImageUploads.imageType(data, 4096, 12000000), data);
+        } catch (IOException | IllegalArgumentException exception) { throw new IllegalArgumentException("profile.photoError"); }
     }
 }

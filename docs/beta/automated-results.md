@@ -1,4 +1,56 @@
-# Automated beta baseline
+# Automated beta checks
+
+Participant-session setup was checked on 2026-11-16; no participant task outcomes have been reported as of 2026-11-17. The login preflight is not part of the automated journey counts or human usability results below.
+
+## 2026-11-17: dashboard priorities
+
+The dashboard now presents attention items and upcoming confirmed visits before collection counts and cards. Action labels precede item titles and use larger text. Available studio replies appear in the attention list and prevent a misleading caught-up message. Updated both getting-started guides and the browser setup documentation.
+
+Verification: all 27 focused Maven tests passed (`DashboardTests`: 15, `DashboardOverviewTests`: 2, `PersonalDashboardTests`: 5, `HelpTests`: 5), including studio-reply visibility and the caught-up state. All 6 dashboard-focused Chromium steps passed, covering caught-up and pending-quote states in English and French at 320/390/768/1024/1365px, confirmed visits, keyboard navigation, task removal after approval, unrelated-account privacy and navigation without JavaScript. Phone and desktop screenshots were reviewed; no browser errors were recorded. CSS build and whitespace checks passed.
+
+Artifacts: `target/e2e/20261117T110323Z-156b44fa/` includes the report, screenshots, traces, server log and `maven-dashboard-tests.log`. Repeat with `tests/e2e/test_dashboard_layout.py`. An earlier run stopped at a three-second startup HTTP probe timeout; the harness now retries transient probe failures within its overall startup deadline. The complete browser journey and full Maven suite were not rerun for this scoped change. Human participant results remain unreported.
+
+## 2026-11-17: repair approval hierarchy
+
+Repair pages now lead with workshop status, current price, full scope and the available decision. The original request is expanded before intake and collapsed afterward; workshop activity is expandable with native keyboard-accessible controls. Additional-work proposals keep the current approved agreement visible above replacement terms. Both public luthier guides describe the layout.
+
+Verification: all 26 focused Maven tests passed (`WorkshopJobTests`: 13, `LuthierTests`: 8, `HelpTests`: 5), plus all 7 steps of the repair-focused Chromium journey. The browser checks cover 320/390/768/1365px quote hierarchy, keyboard expansion, request visibility before intake, quote decline/revision/approval, paused-work decisions, French mobile terms, report corrections, collection and access denial for unrelated accounts. English and French mobile screenshots were reviewed. CSS build and whitespace checks passed.
+
+Artifacts: `target/e2e/20261117T104327Z-ae807e49/` contains the report, screenshots, traces, server log and `maven-repair-tests.log`. Repeat with `tests/e2e/test_repair_layout.py`; it shares the repair steps with the full journey. Two complete-journey attempts did not finish: the first stopped on an overly strict boolean-attribute assertion (corrected to check browser state), and the second timed out at an unrelated photo upload before reaching repairs. This is a successful scoped repair run, not a new complete browser or Maven regression baseline. Human participant results remain unreported.
+
+## 2026-11-17: mobile listing hierarchy
+
+On phone and tablet layouts (up to 1050px), asking price and availability appear immediately below the listing heading, followed by the photo, shop contact actions and sale description. Desktop retains the photo on the left and offer/contact panel on the right. The page renders one price and one set of actions, with a CSS layout that also works without JavaScript. English and French guides reflect the new order.
+
+Verification: all 16 `ShopTests` and `HelpTests` passed. The focused Chrome listing journey passed all 7 steps: rendered-form publication; English/French layout at 320, 390, 768, 1024 and 1365px; keyboard and login destinations; JavaScript-free layout; reserved stock with a long price and no photo; sold stock with enquiry and booking actions hidden. No browser or server errors were recorded. The CSS build and `git diff --check` passed. The complete 27-step passport journey was not rerun for this scoped layout change.
+
+Artifacts are in `target/e2e/20261117T091322Z-6efbaa27/`, including `report.md`, `result.json`, screenshots, traces, `server.log` and `maven-listing-help-tests.log`. Screenshots include `listing-en-390.png`, `listing-en-1365.png`, `listing-fr-390.png` and `listing-reserved-no-photo-fr-390.png`. Repeat with `tests/e2e/test_listing_layout.py`; see the [browser setup guide](../../tests/e2e/README.md). These automated layout checks are separate from participant observations.
+
+## 2026-11-17: documentation audit
+
+Updated both language versions of all seven public Help topics to match the current navigation, passport sections, shop/workshop paths and repair controls. Corrected the older claim that workshop visits had no calendar download or optional email reminder. Updated the README, documentation indexes and beta-session preparation status. Participant outcomes remain unreported.
+
+Verification: all 5 `HelpTests` passed, covering source equality and downloads in both languages, rendering, guide links and access rules. All 88 relative documentation links checked resolve to existing files; English/French coverage matches across seven topics. `git diff --check` passed. No full application or browser regression was rerun for this documentation-only audit. A running app loads updated Help on its next restart; editing Markdown does not reload its cached guide catalog.
+
+## 2026-11-16: shops, appointments and repair UI
+
+The design pass adds public listing cards and asking-price/contact panels, clearer appointment proposals and response guidance, and repair quote summaries with stage-specific next steps. Supporting controls and cancellation are separated from the primary decisions. English and French core participant tasks and blank observation notes are ready; human sessions have not been run.
+
+| Check | Result |
+| --- | --- |
+| Focused Maven suite (`ShopTests`, `AppointmentTests`, `AvailabilityTests`, `WorkshopJobTests`, `HelpTests`) | 53 passed; no failures, errors or skips |
+| Appointment suite after the final layout refinement | 12 passed (these are included in the 53 focused tests, not additional unique tests) |
+| Chromium full journey with additional UI checks | 27 steps passed; no recorded browser or server errors |
+| CSS build and whitespace check | Passed |
+| Human usability observations | Not yet collected |
+
+The browser checks include public listing prices and contact actions at desktop, 1024px and 390px widths; participant-specific time response guidance; quote amount, scope and approval state; French mobile views; existing repair, additional-work, transfer and privacy boundaries. The browser app used a disposable in-memory database and shut down after the run. Screenshots were reviewed for layout and hierarchy.
+
+Artifacts: `target/e2e/20261116T152421Z-8e83ad0d/` contains the report, result JSON, traces, screenshots, server log, `maven-focused-tests.log` and `maven-final-appointment-tests.log`. Key screenshots: `01c-appointment-approval.png`, `02f-public-shop-listing.png`, `02k-listing-mobile.png`, `02l-owner-quote.png`, `02m-owner-quote-mobile.png`. These generated artifacts are excluded from Git. Use the [three-role session kit](README.md), [English core tasks](en/core-journeys.md) and [French core tasks](fr/core-journeys.md) for the next human session.
+
+The complete Maven suite below is the earlier baseline; it was not rerun for this scoped template and CSS pass.
+
+## 2026-11-12: full regression baseline
 
 Recorded on 2026-11-12 against the Tailwind/daisyUI interface, including vintage shops, workshop repairs and additional-work approvals. These are automated checks; human usability sessions have not yet been run.
 
@@ -66,4 +118,4 @@ This execution environment supplied an explicit Mockito Java agent because it re
 
 ## Human beta status
 
-The [three-role session kit](README.md), [English tasks](en/tasks.md), [French tasks](fr/tasks.md), [synthetic files](fixtures/README.md) and [blank session notes](session-notes-template.md) are ready. No participant completion rates, timings or feedback have been collected. Those observations must come from an actual session before drawing usability conclusions.
+The [three-role session kit](README.md), [English tasks](en/tasks.md), [French tasks](fr/tasks.md), [synthetic files](fixtures/README.md) and [blank session notes](session-notes-template.md) are ready. No participant completion rates, timings or feedback have been reported here. Those observations must come from an actual session before drawing usability conclusions.

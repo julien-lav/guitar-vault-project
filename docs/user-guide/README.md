@@ -5,9 +5,9 @@ Read these guides directly in Git or open **Help & guides / Aide et guides** at 
 | Topic / Sujet | English | Français |
 | --- | --- | --- |
 | First steps / Premiers pas | [Getting started](en/getting-started.md) | [Premiers pas](fr/getting-started.md) |
-| Collection and wishlist | [Your instruments](en/instruments.md) | [Vos instruments](fr/instruments.md) |
+| Collection, passport, wishlist and vintage shops | [Your instruments](en/instruments.md) | [Vos instruments](fr/instruments.md) |
 | Documents and archives | [Documents](en/documents.md) | [Documents](fr/documents.md) |
-| Luthier workshops and reports | [Luthiers](en/luthiers.md) | [Luthiers](fr/luthiers.md) |
+| Workshop visits, reminders, repair quotes and reports | [Luthiers](en/luthiers.md) | [Luthiers](fr/luthiers.md) |
 | Ownership handover | [Transfers](en/transfers.md) | [Transferts](fr/transfers.md) |
 | Bands, shows and studios | [Bands and studios](en/bands-and-studios.md) | [Groupes et studios](fr/bands-and-studios.md) |
 | Common questions | [FAQ](en/faq.md) | [Questions fréquentes](fr/faq.md) |
@@ -23,3 +23,5 @@ Read these guides directly in Git or open **Help & guides / Aide et guides** at 
 - Each guide offers a Markdown download with the same source text. No Git hosting URL is hard-coded, so this works in local checkouts and private repositories.
 
 From the application directory, run `./mvnw test` to check the catalog, languages, rendering, source downloads and access rules. The browser walkthrough also checks navigation, guide links and mobile layout.
+
+For observed testing, use the [three-role beta kit](../beta/README.md). Its participant tasks and observation sheets are separate from the public Help catalog.

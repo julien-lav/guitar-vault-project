@@ -10,7 +10,7 @@ Keep the same instrument passport while deciding which documents to share with t
 4. Select only the documents you want to pass on. Nothing is selected by default. Restore an archived file first if you want to select it.
 5. Read the sharing explanation, confirm and send the proposal.
 
-There can be only one pending proposal per instrument. Open **My space → Instrument transfers** to follow it. The recipient receives an in-app notification.
+There can be only one pending proposal per instrument. Open **Instrument transfers** to follow it. The recipient receives an in-app notification.
 
 ## Receive, accept or decline
 

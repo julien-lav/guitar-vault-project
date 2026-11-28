@@ -2,6 +2,20 @@
 <section th:fragment="content" class="vault dashboard v-dashboard" aria-labelledby="dashboard-title">
     <header class="v-page-heading"><div><p class="eyebrow" th:text="#{dashboard.space}"></p><h1 id="dashboard-title" th:text="#{dashboard.greeting(${displayName})}"></h1><p class="muted" th:text="#{ui.dashboardIntro}"></p></div><div class="v-heading-actions"><a class="ui:dui-btn ui:dui-btn-primary" th:href="@{/instruments/new}"><span th:text="#{instrument.add}"></span></a></div></header>
     <p th:if="${success}" class="notice success" role="status" th:text="${#messages.msg(success)}"></p>
+    <div class="v-dashboard-priorities">
+            <section class="v-side-card v-attention-card" aria-labelledby="dashboard-attention-title"><header class="v-section-heading"><h2 id="dashboard-attention-title" th:text="#{ui.attention}"></h2><svg th:replace="~{ui :: icon('message')}"></svg></header>
+                <div class="v-empty-state" th:if="${#lists.isEmpty(attentionItems) and toAnswerCount == 0 and invitationCount == 0 and answersCount == 0}"><svg th:replace="~{ui :: icon('check')}"></svg><strong th:text="#{ui.caughtUp}"></strong><p th:text="#{ui.caughtUpHint}"></p></div>
+                <ul class="v-task-list"><li th:each="item : ${attentionItems}"><a th:href="@{${item.url}}"><span class="v-task-icon"><svg th:replace="~{ui :: icon('document')}"></svg></span><span><strong th:text="${#messages.msg(item.label)}"></strong><small th:text="${item.title}"></small></span><svg th:replace="~{ui :: icon('chevron')}"></svg></a></li>
+                    <li th:if="${toAnswerCount > 0}"><a th:href="@{/quotes}"><span class="v-task-icon"><svg th:replace="~{ui :: icon('music')}"></svg></span><span><strong th:text="#{ui.studioRequests(${toAnswerCount})}"></strong><small th:text="#{dashboard.toAnswer}"></small></span><svg th:replace="~{ui :: icon('chevron')}"></svg></a></li>
+                    <li th:if="${answersCount > 0}"><a th:href="@{/quotes}"><span class="v-task-icon"><svg th:replace="~{ui :: icon('music')}"></svg></span><span><strong th:text="#{ui.studioReplies(${answersCount})}"></strong><small th:text="#{ui.reviewReplies}"></small></span><svg th:replace="~{ui :: icon('chevron')}"></svg></a></li>
+                    <li th:if="${invitationCount > 0}"><a th:href="@{/invitations}"><span class="v-task-icon"><svg th:replace="~{ui :: icon('music')}"></svg></span><span><strong th:text="#{invitation.count(${invitationCount})}"></strong><small th:text="#{nav.invitations}"></small></span><svg th:replace="~{ui :: icon('chevron')}"></svg></a></li>
+                </ul>
+            </section>
+            <section class="v-side-card" aria-labelledby="dashboard-visits-title"><header class="v-section-heading"><h2 id="dashboard-visits-title" th:text="#{ui.upcoming}"></h2><svg th:replace="~{ui :: icon('calendar')}"></svg></header>
+                <div class="v-empty-state" th:if="${#lists.isEmpty(upcomingVisits)}"><p th:text="#{ui.noVisits}"></p><a th:href="@{/luthiers}" th:text="#{ui.findCare}"></a></div>
+                <ul class="v-visit-list"><li th:each="visit : ${upcomingVisits}"><a th:href="@{${visit.url}}"><time class="v-date-block" th:datetime="${visit.at}"><b th:text="${#temporals.format(visit.local, 'dd')}"></b><small th:text="${#temporals.format(visit.local, 'MMM')}"></small></time><span class="v-visit-detail"><strong th:text="${visit.title}"></strong><span th:text="${visit.venue}"></span><span th:text="${#temporals.format(visit.local, 'HH:mm') + ' · ' + visit.zone}"></span></span></a></li></ul>
+            </section>
+    </div>
     <div class="v-stats" th:aria-label="#{dashboard.summary}"><div class="v-stat" th:each="stat : ${stats}"><strong class="v-stat-number" th:text="${stat.value}"></strong><span class="v-stat-label" th:text="${#messages.msg(stat.label)}"></span></div></div>
     <div class="v-dashboard-grid">
         <section aria-labelledby="dashboard-collection-title"><header class="v-section-heading"><h2 id="dashboard-collection-title" th:text="#{collection.label}"></h2><a th:href="@{/instruments}" th:text="#{dashboard.viewAll}"></a></header>
@@ -14,17 +28,6 @@
             </div>
         </section>
         <div class="v-dashboard-side">
-            <section class="v-side-card" aria-labelledby="dashboard-attention-title"><header class="v-section-heading"><h2 id="dashboard-attention-title" th:text="#{ui.attention}"></h2><svg th:replace="~{ui :: icon('message')}"></svg></header>
-                <div class="v-empty-state" th:if="${#lists.isEmpty(attentionItems) and toAnswerCount == 0 and invitationCount == 0}"><svg th:replace="~{ui :: icon('check')}"></svg><strong th:text="#{ui.caughtUp}"></strong><p th:text="#{ui.caughtUpHint}"></p></div>
-                <ul class="v-task-list"><li th:each="item : ${attentionItems}"><a th:href="@{${item.url}}"><span class="v-task-icon"><svg th:replace="~{ui :: icon('document')}"></svg></span><span><strong th:text="${item.title}"></strong><small th:text="${#messages.msg(item.label)}"></small></span><svg th:replace="~{ui :: icon('chevron')}"></svg></a></li>
-                    <li th:if="${toAnswerCount > 0}"><a th:href="@{/quotes}"><span class="v-task-icon"><svg th:replace="~{ui :: icon('music')}"></svg></span><span><strong th:text="#{ui.studioRequests(${toAnswerCount})}"></strong><small th:text="#{dashboard.toAnswer}"></small></span><svg th:replace="~{ui :: icon('chevron')}"></svg></a></li>
-                    <li th:if="${invitationCount > 0}"><a th:href="@{/invitations}"><span class="v-task-icon"><svg th:replace="~{ui :: icon('music')}"></svg></span><span><strong th:text="#{invitation.count(${invitationCount})}"></strong><small th:text="#{nav.invitations}"></small></span><svg th:replace="~{ui :: icon('chevron')}"></svg></a></li>
-                </ul>
-            </section>
-            <section class="v-side-card" aria-labelledby="dashboard-visits-title"><header class="v-section-heading"><h2 id="dashboard-visits-title" th:text="#{ui.upcoming}"></h2><svg th:replace="~{ui :: icon('calendar')}"></svg></header>
-                <div class="v-empty-state" th:if="${#lists.isEmpty(upcomingVisits)}"><p th:text="#{ui.noVisits}"></p><a th:href="@{/luthiers}" th:text="#{ui.findCare}"></a></div>
-                <ul class="v-visit-list"><li th:each="visit : ${upcomingVisits}"><a th:href="@{${visit.url}}"><time class="v-date-block" th:datetime="${visit.at}"><b th:text="${#temporals.format(visit.local, 'dd')}"></b><small th:text="${#temporals.format(visit.local, 'MMM')}"></small></time><span class="v-visit-detail"><strong th:text="${visit.title}"></strong><span th:text="${visit.venue}"></span><span th:text="${#temporals.format(visit.local, 'HH:mm') + ' · ' + visit.zone}"></span></span></a></li></ul>
-            </section>
             <section class="v-side-card v-discover-card"><svg th:replace="~{ui :: icon('compass')}"></svg><h2 th:text="#{ui.discoverTitle}"></h2><p th:text="#{ui.discoverHint}"></p><div class="v-explore-links"><a th:href="@{/shops}"><span th:text="#{shop.directory}"></span><svg th:replace="~{ui :: icon('arrow')}"></svg></a><a th:href="@{/luthiers}"><span th:text="#{luthier.directory}"></span><svg th:replace="~{ui :: icon('arrow')}"></svg></a></div></section>
         </div>
     </div>

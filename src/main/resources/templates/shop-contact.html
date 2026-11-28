@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"><body>
-<section th:fragment="content" class="vault luthier-page shop-page">
+<section th:fragment="content" class="vault luthier-page shop-page v-commerce v-guided-form">
 <a th:href="@{/shops/{id}(id=${shop.id})}" th:text="${shop.name}"></a><h1 th:text="${#messages.msg(scheduled ? 'shop.book' : 'shop.contact')}"></h1><p th:if="${error}" class="notice error" role="alert" th:text="${#messages.msg(error)}"></p>
 <p th:text="#{shop.private}"></p><p th:if="${listing != null}" th:text="${listing.title + ' · ' + listing.price + ' ' + listing.currency}"></p>
 <form class="panel" method="post" th:action="@{${scheduled ? '/shops/' + shop.id + '/appointments' : '/shops/' + shop.id + '/contact'}}"><input th:if="${listing != null}" type="hidden" name="listingId" th:value="${listing.id}">

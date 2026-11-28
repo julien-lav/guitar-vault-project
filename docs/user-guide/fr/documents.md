@@ -6,7 +6,7 @@ Conservez vos factures et certificats, organisez votre bibliothèque et choisiss
 
 1. Ouvrez un instrument qui vous appartient puis **Documents de l’instrument**.
 2. Saisissez un titre et une catégorie, sélectionnez un PDF, JPEG ou PNG de 5 Mo maximum, puis envoyez le document.
-3. Ouvrez **Mon espace → Mes documents** pour retrouver les fichiers ajoutés, reçus lors d’un transfert accepté ou accessibles comme pièces de rapports.
+3. Ouvrez **Mes documents** pour retrouver les fichiers ajoutés, reçus lors d’un transfert accepté ou accessibles comme pièces de rapports.
 4. Recherchez un titre ou nom de fichier. Combinez les filtres instrument, catégorie, accès et vue de bibliothèque, puis appliquez-les. Réinitialisez les filtres pour recommencer.
 
 La limite est de 20 fichiers ajoutés par contributeur et instrument, pièces de rapports comprises. Ajouter un fichier ne le partage pas automatiquement. Le téléchargement fournit le fichier d’origine.

@@ -13,16 +13,18 @@ If the link has expired, use the verification resend option on the login page. I
 
 ## Find your next action
 
-- **My space** opens your dashboard, profile, instruments, documents, transfers, invitations, appointments, workshop and requests.
-- **Discover** opens articles and the studio, band and luthier directories. Some directories require sign-in.
-- The **bell** opens your notifications. Open a notification to reach the relevant request or proposal.
+- On desktop, the **sidebar** opens your collection, documents, wishlist and transfers. On mobile, open **My space** to show these links.
+- **Appointments** groups **Workshop visits** and **Shop visits**. Open **Professional tools** for your shop, workshop, studios and studio requests; **Music projects** contains bands and invitations.
+- **Discover** opens articles and the vintage shop, luthier, studio and band directories. Some directories require sign-in.
+- The **account icon (My account)** opens your profile, profile editing and logout.
+- The **bell** opens notifications. Open a notification to reach its request or proposal.
 - The language menu switches between **English** and **Français** and remembers your choice.
-- **Help & guides** brings you back to these instructions, even when you are signed out.
+- **Help & guides** remains available when you are signed out.
 
-Your dashboard shows your collection and shortcuts to your bands, studios and requests. Empty sections provide links to begin adding content.
+The dashboard starts with **Needs your attention** and upcoming confirmed workshop and shop visits, above your private collection previews and counts. Open an action to review a repair quote, transfer or time proposal, reply to a studio request or invitation, or read a studio response. Pending proposals are not confirmed visits. Open **Music projects** below the collection for your bands, studios, requests and wishlist previews. These previews respect the same private access as their full pages.
 
 ## Set up your profile
 
-Open your profile from **My space**, then choose **Edit my profile**. Add a display name, biography, activities, location and optional links or photo. Other signed-in members can view your musician profile. Your account email is not automatically published as contact information.
+Open the **My account** icon, then choose **Edit my profile**. Add a display name, biography, activities, location and optional links or photo. Other signed-in members can view your musician profile. Your account email is not automatically published as contact information.
 
 Next: [Add an instrument](instruments.md), [manage documents](documents.md), or [read the FAQ](faq.md).

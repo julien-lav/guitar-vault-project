@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"><body>
-<section th:fragment="content" class="vault luthier-page appointment-page">
+<section th:fragment="content" class="vault luthier-page appointment-page v-visits v-guided-form">
     <a th:href="@{/luthiers/{id}(id=${workshop.id})}" th:text="${workshop.name}"></a>
-    <header class="page-header"><h1 th:text="#{appointment.request}"></h1></header>
+    <header class="page-header v-page-heading"><h1 th:text="#{appointment.request}"></h1></header>
     <p class="notice" th:text="#{appointment.intro}"></p>
     <p th:text="${workshop.name + ' · ' + workshop.location}"></p>
     <p th:if="${error}" class="notice error" role="alert" th:text="${#messages.msg(error)}"></p>

@@ -123,7 +123,9 @@ class PersonalDashboardTests {
         mvc.perform(get("/dashboard").with(user(alice.getEmail())))
                 .andExpect(model().attribute("toAnswerCount", 0L)).andExpect(model().attribute("pendingRequests", hasSize(0)));
         mvc.perform(get("/dashboard").with(user(bob.getEmail())))
-                .andExpect(model().attribute("answersCount", 1L)).andExpect(model().attribute("projects", contains(request)));
+                .andExpect(model().attribute("answersCount", 1L)).andExpect(model().attribute("projects", contains(request)))
+                .andExpect(content().string(containsString("1 réponse(s) de studio disponible(s)")))
+                .andExpect(content().string(not(containsString("Tout est à jour"))));
         assertThat(request.getStatus()).isEqualTo(StudioQuote.Status.ANSWERED);
     }
 

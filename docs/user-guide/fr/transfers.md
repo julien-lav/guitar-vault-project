@@ -10,7 +10,7 @@ Conservez le même passeport tout en choisissant les documents à transmettre au
 4. Sélectionnez uniquement les documents à transmettre. Aucun n’est coché par défaut. Restaurez d’abord un fichier archivé si vous voulez le sélectionner.
 5. Relisez les informations de partage, confirmez puis envoyez la proposition.
 
-Une seule proposition peut être en attente par instrument. Ouvrez **Mon espace → Transferts d’instruments** pour la suivre. Le destinataire reçoit une notification dans l’application.
+Une seule proposition peut être en attente par instrument. Ouvrez **Transferts d’instruments** pour la suivre. Le destinataire reçoit une notification dans l’application.
 
 ## Recevoir, accepter ou refuser
 

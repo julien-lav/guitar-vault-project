@@ -1,8 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"><body>
-<section th:fragment="content" class="vault luthier-page shop-page">
-<a th:href="@{/shops/{id}(id=${listing.shop.id})}" th:text="${listing.shop.name}"></a>
-<header class="page-header"><div><h1 th:text="${listing.title}"></h1><p><span th:text="${listing.brand}"></span> · <span th:text="${listing.year}"></span></p></div><span class="badge" th:text="${#messages.msg('shop.stock.' + listing.stock)}"></span></header>
-<section class="panel"><img th:if="${listing.photo}" class="shop-detail-photo" th:src="@{/shop-listings/{id}/photo(id=${listing.id})}" th:alt="${listing.title}"><p class="shop-price" th:text="${listing.price + ' ' + listing.currency}"></p><p class="instrument-text" th:text="${listing.description}"></p><p th:text="#{shop.priceHint}"></p><p><span th:text="${listing.shop.name}"></span> · <span th:text="${listing.shop.location}"></span></p>
-<div class="actions" th:if="${listing.stock.name() != 'SOLD'}"><a class="button" th:href="@{/shops/{id}/contact(id=${listing.shop.id},listingId=${listing.id})}" th:text="#{shop.enquire}"></a><a class="button" th:href="@{/shops/{id}/appointments/new(id=${listing.shop.id},listingId=${listing.id})}" th:text="#{shop.book}"></a></div></section>
+<section th:fragment="content" class="vault luthier-page shop-page v-commerce" aria-labelledby="listing-heading">
+    <a class="passport-back" th:href="@{/shops/{id}(id=${listing.shop.id})}"><svg th:replace="~{ui :: icon('arrow')}"></svg><span th:text="${listing.shop.name}"></span></a>
+    <div class="v-sale-layout">
+        <header class="v-page-heading v-sale-heading"><div><p class="eyebrow" th:text="#{shop.inventory}"></p><h1 id="listing-heading" th:text="${listing.title}"></h1><p class="muted"><span th:text="${listing.brand}"></span> · <span th:text="${listing.year != null ? listing.year : #messages.msg('instrument.unknownYear')}"></span></p></div></header>
+        <div class="panel v-sale-summary">
+            <section class="v-sale-offer" th:aria-label="#{ui.purchaseDetails}">
+                <div><p class="eyebrow" th:text="#{shop.price}"></p><p class="shop-price v-asking-price" th:text="${listing.price + ' ' + listing.currency}"></p></div>
+                <span class="badge" th:attr="data-stock=${listing.stock}" th:text="${#messages.msg('shop.stock.' + listing.stock)}"></span>
+            </section>
+            <section class="v-sale-contact" th:aria-label="#{shop.contact}">
+                <div class="v-seller"><svg th:replace="~{ui :: icon('shop')}"></svg><div><a th:href="@{/shops/{id}(id=${listing.shop.id})}" th:text="${listing.shop.name}"></a><p class="muted" th:text="${listing.shop.location}"></p></div></div>
+                <div class="v-sale-actions" th:if="${listing.stock.name() != 'SOLD'}"><a class="ui:dui-btn ui:dui-btn-primary" th:href="@{/shops/{id}/contact(id=${listing.shop.id},listingId=${listing.id})}" th:text="#{shop.enquire}"></a><a class="ui:dui-btn ui:dui-btn-outline" th:href="@{/shops/{id}/appointments/new(id=${listing.shop.id},listingId=${listing.id})}" th:text="#{shop.book}"></a></div>
+                <p class="field-hint v-price-hint" th:text="#{shop.priceHint}"></p>
+                <p class="v-context-note"><svg th:replace="~{ui :: icon('message')}"></svg><span th:text="#{ui.shopContactHint}"></span></p>
+            </section>
+        </div>
+        <div class="v-sale-image"><img th:if="${listing.photo}" class="shop-detail-photo" th:src="@{/shop-listings/{id}/photo(id=${listing.id})}" th:alt="${listing.title}"><th:block th:unless="${listing.photo}"><svg th:replace="~{ui :: icon('guitar')}"></svg><p th:text="#{ui.saleNoPhoto}"></p></th:block></div>
+        <section class="panel v-sale-description"><h2 th:text="#{shop.saleDescription}"></h2><p class="instrument-text" th:text="${listing.description}"></p></section>
+    </div>
 </section></body></html>

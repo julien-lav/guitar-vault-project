@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"><body>
-<section th:fragment="content" class="vault luthier-page appointment-page">
-    <header class="page-header"><div><h1 th:text="#{appointment.title}"></h1><p th:text="#{appointment.inboxHint}"></p></div><a th:href="@{/luthiers}" th:text="#{luthier.directory}"></a></header>
+<section th:fragment="content" class="vault luthier-page appointment-page v-visits">
+    <header class="page-header v-page-heading"><div><h1 th:text="#{appointment.title}"></h1><p th:text="#{appointment.inboxHint}"></p></div><a th:href="@{/luthiers}" th:text="#{luthier.directory}"></a></header>
     <p class="panel" th:if="${appointmentPage.empty}" th:text="#{appointment.empty}"></p>
     <article class="panel" th:each="item : ${appointmentPage.content}">
         <h2><a th:href="@{/appointments/{id}(id=${item.id})}" th:text="${item.title}"></a></h2>

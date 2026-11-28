@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import javax.imageio.ImageIO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -130,22 +129,10 @@ public class ArticleService {
     private String value(Map<String, String> form, String key) { return form.getOrDefault(key, "").strip(); }
 
     private ImageData readImage(MultipartFile upload) {
-        if (upload.getSize() > 5 * 1024 * 1024) throw new InvalidArticle("article.error.cover");
         try {
+            if (upload.getSize() > 5 * 1024 * 1024) throw new IOException();
             byte[] data = upload.getBytes();
-            try (var stream = ImageIO.createImageInputStream(new java.io.ByteArrayInputStream(data))) {
-                var readers = ImageIO.getImageReaders(stream);
-                if (!readers.hasNext()) throw new IOException();
-                var reader = readers.next();
-                try {
-                    reader.setInput(stream);
-                    String type = reader.getFormatName().toLowerCase(Locale.ROOT);
-                    int width = reader.getWidth(0), height = reader.getHeight(0);
-                    if (!List.of("jpeg", "png").contains(type) || width > 10000 || height > 10000
-                            || (long) width * height > 25000000 || reader.read(0) == null) throw new IOException();
-                    return new ImageData(type.equals("jpeg") ? "image/jpeg" : "image/png", data);
-                } finally { reader.dispose(); }
-            }
+            return new ImageData(ImageUploads.imageType(data), data);
         } catch (IOException | IllegalArgumentException exception) { throw new InvalidArticle("article.error.cover"); }
     }
 

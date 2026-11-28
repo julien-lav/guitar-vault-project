@@ -4,7 +4,7 @@ Collaborez avec d’autres membres et organisez vos demandes sans exposer votre 
 
 ## Créer ou rejoindre un groupe
 
-Ouvrez **Découvrir → Groupes** pour chercher par genre, région ou ville. Créez un groupe, complétez sa présentation et invitez des musiciens par pseudo exact. Les destinataires acceptent ou refusent depuis **Mon espace → Invitations**. Une invitation seule n’ajoute pas de membre.
+Ouvrez **Découvrir → Groupes** pour chercher par genre, région ou ville. Créez un groupe, complétez sa présentation et invitez des musiciens par pseudo exact. Les destinataires acceptent ou refusent depuis **Projets musicaux → Invitations aux groupes**. Une invitation seule n’ajoute pas de membre.
 
 Le créateur gère la fiche et les invitations. Les membres peuvent quitter le groupe et le créateur peut retirer un membre après confirmation. Le créateur reste responsable et membre. La limite est de 50 membres, en comptant les invitations en attente.
 
@@ -24,7 +24,7 @@ Tout membre actif peut créer une fiche de studio et gérer celles qu’il a cr�
 
 1. Ouvrez une fiche de studio et choisissez de demander un devis.
 2. Décrivez votre projet et ajoutez vos dates souhaitées et votre budget si nécessaire.
-3. Suivez la conversation dans **Mon espace → Mes demandes**.
+3. Suivez la conversation dans **Outils professionnels → Mes demandes**.
 4. Répondez dans la conversation ; le responsable peut inclure un montant proposé. Les messages et propositions précédents restent dans l’historique.
 
 La conversation de devis est privée entre le demandeur et le responsable du studio. Un devis ou un montant proposé ne crée pas de réservation, paiement ou créneau dans l’agenda.

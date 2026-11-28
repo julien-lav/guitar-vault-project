@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class StudioController {
-    private static final List<String> FIELDS = List.of("name", "city", "country", "description", "services", "equipment", "websiteUrl", "contactEmail", "hourlyRate", "capacity", "mixingRate", "masteringRate", "dayRate", "pricingNotes");
+    private static final List<String> FIELDS = List.of("version", "name", "city", "country", "description", "services", "equipment", "websiteUrl", "contactEmail", "hourlyRate", "capacity", "mixingRate", "masteringRate", "dayRate", "pricingNotes");
     private final StudioRepository studios;
     private final StudioService service;
     private final InstrumentService instruments;
@@ -68,7 +68,7 @@ public class StudioController {
     public String editForm(Principal principal, @PathVariable Long id, Model model) {
         Studio studio = service.editable(instruments.currentUser(principal), id);
         model.addAttribute("form", Map.ofEntries(
-                Map.entry("name", value(studio.getName())), Map.entry("city", value(studio.getCity())),
+                Map.entry("version", Long.toString(studio.getVersion())), Map.entry("name", value(studio.getName())), Map.entry("city", value(studio.getCity())),
                 Map.entry("country", value(studio.getCountry())), Map.entry("description", value(studio.getDescription())),
                 Map.entry("services", value(studio.getServices())), Map.entry("equipment", value(studio.getEquipment())),
                 Map.entry("websiteUrl", value(studio.getWebsiteUrl())), Map.entry("contactEmail", value(studio.getContactEmail())),
